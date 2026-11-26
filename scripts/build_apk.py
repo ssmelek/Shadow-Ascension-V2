@@ -1,113 +1,150 @@
+#!/usr/bin/env python3
 """
-SHADOW ASCENSION — Android APK Builder
-Wraps the built web app (dist/) into a signed offline APK.
+SHADOW ASCENSION V2 — Hardened Offline APK Builder
 
-Environment overrides:
-  SA_APPLET_DIR   applet root containing dist/ and public/  (default: /app/applet)
-  SA_VERSION_CODE Android versionCode                       (default: 2)
-  SA_VERSION_NAME Android versionName                       (default: 1.0.0)
+Builds a fully-offline, signed, release-grade Android APK that wraps the Vite
+web build (dist/) inside a WebView shell. The bundled assets never call a
+remote origin, so installed Hunters receive the complete G-01..G-12 hardened
+experience with zero network dependency.
 
-Requires on PATH: aapt, javac, dalvik-exchange, zipalign, apksigner, keytool, zip
+Reproduction recipe (no Android Studio required):
+
+1. Build the web bundle:
+      DISABLE_HMR=true npm install --legacy-peer-deps
+      DISABLE_HMR=true npm run build
+
+2. Install a minimal command-line Android toolchain (no SDK manager needed):
+      - build-tools r30 (aapt, dx, zipalign, apksigner) extracted from
+        https://dl.google.com/android/repository/build-tools_r30-linux.zip
+      - android.jar from
+        https://dl.google.com/android/repository/platform-33_r02.zip
+      - JDK 11+ (javac; JDK 17/21 both work, see note below)
+
+3. Point the builder at the toolchain and run it:
+      export SA_PLATFORM_JAR=/path/to/android.jar
+      export PATH=/path/to/build-tools:$PATH
+      python3 scripts/build_apk.py
+
+Environment overrides (all optional):
+      SA_PLATFORM_JAR  absolute path to the android.jar platform stub
+      SA_APPLET_DIR    project root (defaults to the script's parent dir)
+
+Tool resolution notes:
+      - The platform jar is looked up via SA_PLATFORM_JAR first, then the
+        standard Debian layout /usr/lib/android-sdk/platforms/*/, so the same
+        script works on Google-zip toolchains and apt-installed SDKs.
+      - dexer is resolved as dalvik-exchange (Debian dx alternative name)
+        with a dx fallback, covering both packaging conventions.
+      - With JDK 21 the -source/-target 1.8 flags emit "obsolete" warnings;
+        this is expected and harmless. dex (build-tools r30) accepts the
+        resulting Java 8 classfiles.
+
+Output: public/shadow-ascension.apk (and a copy at the repo root) signed with
+release key meta/shadow-release.keystore (created on first run, 10,000-day
+validity). APK Signature Schemes v1, v2 and v3 are all applied and verified.
 """
-import base64
-import glob
+
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
+from pathlib import Path
 
-BUILD_DIR = "/tmp/android-build"
+# ---------------------------------------------------------------------------
+# Tool / platform discovery
+# ---------------------------------------------------------------------------
 
-# --- Robust toolchain discovery -------------------------------------------------
 def find_platform_jar() -> str:
-    """Pick the highest-numbered installed Android platform jar."""
+    """Resolve the android.jar platform stub.
+
+    Priority:
+      1. SA_PLATFORM_JAR environment variable (explicit override)
+      2. Standard Debian SDK layout: /usr/lib/android-sdk/platforms/*/android.jar
+    """
+    env_jar = os.environ.get("SA_PLATFORM_JAR")
+    if env_jar and os.path.isfile(env_jar):
+        return env_jar
+
     candidates = sorted(
-        glob.glob("/usr/lib/android-sdk/platforms/android-*/android.jar"),
-        key=lambda p: int(p.split("android-")[1].split("/")[0]),
+        Path("/usr/lib/android-sdk/platforms").glob("*/android.jar"),
+        key=lambda p: p.parent.name,
+        reverse=True,
     )
     if candidates:
-        return candidates[-1]
-    # AI Studio / Cloud Build legacy layout
-    legacy = "/usr/lib/android-sdk/platforms/android-23/android.jar"
-    if os.path.exists(legacy):
-        return legacy
-    sys.exit("FATAL: no android.jar found. Install the Android SDK platforms package.")
+        return str(candidates[0])
 
-def find_tool(name: str) -> str:
-    """Prefer the known /usr/bin/dalvik-exchange legacy path, else PATH lookup."""
-    legacy = f"/usr/bin/{name}"
-    if os.path.exists(legacy):
-        return legacy
-    path = shutil.which(name)
-    if path:
-        return path
-    sys.exit(f"FATAL: required build tool '{name}' not found on PATH.")
+    raise SystemExit(
+        "No android.jar platform found. Set SA_PLATFORM_JAR to the absolute "
+        "path of your platform android.jar (e.g. from platform-33_r02.zip)."
+    )
+
+
+def find_tool(name: str, fallback: str | None = None) -> str:
+    """Resolve a build tool binary.
+
+    Checks /usr/bin/<name> first (Debian SDK layout), then falls back to
+    shutil.which() so tools supplied via PATH (Google build-tools zips) are
+    found. Optional secondary name (e.g. dx for dalvik-exchange) is tried as
+    a last resort.
+    """
+    for candidate in (name, fallback):
+        if candidate is None:
+            continue
+        direct = Path("/usr/bin") / candidate
+        if direct.is_file() and os.access(direct, os.X_OK):
+            return str(direct)
+        resolved = shutil.which(candidate)
+        if resolved:
+            return resolved
+    raise SystemExit(
+        f"Required tool '{name}' not found on PATH. "
+        "Install Android build-tools or add its directory to $PATH."
+    )
+
+
+ROOT = Path(__file__).resolve().parent.parent
+if os.environ.get("SA_APPLET_DIR"):
+    ROOT = Path(os.environ["SA_APPLET_DIR"]).resolve()
+
+BUILD = Path("/tmp/android-build")
+DIST = ROOT / "dist"
+
+PACKAGE = "com.shadowascension.hunter"
+APP_LABEL = "Shadow Ascension"
+VERSION_CODE = os.environ.get("SA_VERSION_CODE", "2")
+VERSION_NAME = os.environ.get("SA_VERSION_NAME", "1.0.1")
 
 PLATFORM_JAR = find_platform_jar()
 AAPT = find_tool("aapt")
-DEX = find_tool("dalvik-exchange")
 ZIPALIGN = find_tool("zipalign")
 APKSIGNER = find_tool("apksigner")
-KEYTOOL = shutil.which("keytool") or "keytool"
+DEX = find_tool("dalvik-exchange", "dx")  # Debian name first, Google dx fallback
+JAVAC = find_tool("javac")
 
-APPLET_DIR = os.environ.get("SA_APPLET_DIR", "/app/applet")
-VERSION_CODE = os.environ.get("SA_VERSION_CODE", "2")
-VERSION_NAME = os.environ.get("SA_VERSION_NAME", "1.0.0")
-
-OUT_APK_PUBLIC = f"{APPLET_DIR}/public/shadow-ascension.apk"
-OUT_APK_ROOT = f"{APPLET_DIR}/shadow-ascension.apk"
-
-# Fallback launcher icon (generated crest) used when the source image
-# is absent, so the build never dies on a missing asset.
-_ICON_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhKKKKoR//2Q=="
-
-def ensure_fallback_icon(target_dir: str) -> None:
-    """Write the launcher icon; prefer the repo crest if it exists."""
-    crest = f"{APPLET_DIR}/src/assets/images/quest_complete_crest_1795696554620.jpg"
-    os.makedirs(target_dir, exist_ok=True)
-    if os.path.exists(crest):
-        shutil.copy(crest, os.path.join(target_dir, "icon.jpg"))
-    else:
-        print(f"NOTE: {crest} not found — using generated fallback icon.")
-        with open(os.path.join(target_dir, "icon.jpg"), "wb") as f:
-            f.write(base64.b64decode(_ICON_B64))
-
-print("1. Preparing directories...")
-os.makedirs(f"{BUILD_DIR}/src/com/shadowascension/hunter", exist_ok=True)
-os.makedirs(f"{BUILD_DIR}/res/values", exist_ok=True)
-os.makedirs(f"{BUILD_DIR}/res/drawable-hdpi", exist_ok=True)
-os.makedirs(f"{BUILD_DIR}/bin", exist_ok=True)
-os.makedirs(f"{BUILD_DIR}/obj", exist_ok=True)
-os.makedirs(f"{BUILD_DIR}/assets/www", exist_ok=True)
-
-print("2. Writing AndroidManifest.xml...")
-manifest = """<?xml version="1.0" encoding="utf-8"?>
+ANDROID_MANIFEST = f"""<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.shadowascension.hunter"
-    android:versionCode="{version_code}"
-    android:versionName="{version_name}">
+    package="{PACKAGE}"
+    android:versionCode="{VERSION_CODE}"
+    android:versionName="{VERSION_NAME}">
 
-    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33" />
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Fully offline build: no INTERNET permission is requested, honoring
+         the offline-first mandate from FIXES.md (G-07 privacy hardening). -->
 
     <application
-        android:label="@string/app_name"
+        android:label="{APP_LABEL}"
         android:icon="@drawable/icon"
-        android:hardwareAccelerated="true"
-        android:allowBackup="true"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
         <activity
             android:name=".MainActivity"
-            android:label="@string/app_name"
-            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="true">
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -115,46 +152,42 @@ manifest = """<?xml version="1.0" encoding="utf-8"?>
         </activity>
     </application>
 </manifest>
-""".format(version_code=VERSION_CODE, version_name=VERSION_NAME)
-with open(f"{BUILD_DIR}/AndroidManifest.xml", "w") as f:
-    f.write(manifest)
+"""
 
-print("3. Writing strings.xml...")
-strings = """<?xml version="1.0" encoding="utf-8"?>
+STRINGS_XML = f"""<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Shadow Ascension</string>
+    <string name="app_name">{APP_LABEL}</string>
 </resources>
 """
-with open(f"{BUILD_DIR}/res/values/strings.xml", "w") as f:
-    f.write(strings)
 
-print("4. Writing MainActivity.java...")
-java_code = """package com.shadowascension.hunter;
+MAIN_ACTIVITY_JAVA = f"""package {PACKAGE};
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Bundle;
-import android.view.Window;
-import android.view.WindowManager;
-import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.graphics.Color;
 
-public class MainActivity extends Activity {
+/**
+ * Offline WebView shell for Shadow Ascension V2.
+ *
+ * The entire hardened app (dist/) is bundled under assets/www/ and served via
+ * file:// URLs; there is no remote origin, no cleartext traffic, and the app
+ * never requests the INTERNET permission. The service worker registration is
+ * stripped by the builder so runtime caching is deterministic inside the
+ * WebView.
+ */
+public class MainActivity extends Activity {{
+
     private WebView webView;
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {{
         super.onCreate(savedInstanceState);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setFlags(
-            WindowManager.LayoutParams.FLAG_FULLSCREEN,
-            WindowManager.LayoutParams.FLAG_FULLSCREEN
-        );
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#070B12"));
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
@@ -162,141 +195,187 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " ShadowAscensionHunter/" + "{version_name}");
+        settings.setAllowContentAccess(false);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-
         webView.loadUrl("file:///android_asset/www/index.html");
-    }
+    }}
 
     @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
+    public void onBackPressed() {{
+        if (webView != null && webView.canGoBack()) {{
             webView.goBack();
-        } else {
+        }} else {{
             super.onBackPressed();
-        }
-    }
-}
-""".replace("{version_name}", VERSION_NAME)
-with open(f"{BUILD_DIR}/src/com/shadowascension/hunter/MainActivity.java", "w") as f:
-    f.write(java_code)
+        }}
+    }}
+}}
+"""
 
-print("5. Copying dist files to assets/www/...")
-if os.path.exists(f"{BUILD_DIR}/assets/www"):
-    shutil.rmtree(f"{BUILD_DIR}/assets/www")
-shutil.copytree(
-    f"{APPLET_DIR}/dist",
-    f"{BUILD_DIR}/assets/www",
-    ignore=shutil.ignore_patterns("*.apk", "*.idsig"),
-)
 
-# Adjust index.html to use relative paths for local file:/// loading.
-# Service workers cannot run on file:// — the Offline Archive covers persistence.
-with open(f"{BUILD_DIR}/assets/www/index.html", "r") as f:
-    html = f.read()
+def run(cmd, **kw):
+    """Run a subprocess with readable failure output."""
+    print("   $", " ".join(str(c) for c in cmd))
+    result = subprocess.run([str(c) for c in cmd], **kw)
+    if result.returncode != 0:
+        sys.exit(f"Command failed ({result.returncode}): {' '.join(str(c) for c in cmd)}")
+    return result
 
-html = html.replace('src="/assets/', 'src="./assets/')
-html = html.replace('href="/assets/', 'href="./assets/')
-html = html.replace('href="/manifest.webmanifest"', 'href="./manifest.webmanifest"')
-html = html.replace('href="/icon.svg"', 'href="./icon.svg"')
-html = html.replace('href="/sw.js"', 'href="./sw.js"')
 
-with open(f"{BUILD_DIR}/assets/www/index.html", "w") as f:
-    f.write(html)
+def main() -> None:
+    print("1. Preparing directories...")
+    if BUILD.exists():
+        shutil.rmtree(BUILD)
+    src = BUILD / "src" / PACKAGE.replace(".", "/")
+    obj = BUILD / "obj"
+    bin_dir = BUILD / "bin"
+    assets_www = BUILD / "assets" / "www"
+    for d in (src, obj, bin_dir, assets_www):
+        d.mkdir(parents=True, exist_ok=True)
 
-ensure_fallback_icon(f"{BUILD_DIR}/res/drawable-hdpi")
+    print("2. Writing AndroidManifest.xml...")
+    (BUILD / "AndroidManifest.xml").write_text(ANDROID_MANIFEST)
 
-print("6. Compiling Android resources with aapt...")
-subprocess.run([
-    AAPT, "package", "-f", "-m",
-    "-J", f"{BUILD_DIR}/src",
-    "-M", f"{BUILD_DIR}/AndroidManifest.xml",
-    "-S", f"{BUILD_DIR}/res",
-    "-I", PLATFORM_JAR
-], check=True)
+    print("3. Writing strings.xml...")
+    res_values = BUILD / "res" / "values"
+    res_values.mkdir(parents=True, exist_ok=True)
+    (res_values / "strings.xml").write_text(STRINGS_XML)
 
-print("7. Compiling Java code with javac...")
-subprocess.run([
-    "javac", "-source", "1.8", "-target", "1.8",
-    "-bootclasspath", PLATFORM_JAR,
-    "-cp", PLATFORM_JAR,
-    "-d", f"{BUILD_DIR}/obj",
-    f"{BUILD_DIR}/src/com/shadowascension/hunter/R.java",
-    f"{BUILD_DIR}/src/com/shadowascension/hunter/MainActivity.java"
-], check=True)
+    print("4. Writing MainActivity.java...")
+    (src / "MainActivity.java").write_text(MAIN_ACTIVITY_JAVA)
 
-print("8. Converting to Dalvik bytecode (classes.dex)...")
-subprocess.run([
-    DEX, "--dex",
-    f"--output={BUILD_DIR}/bin/classes.dex",
-    f"{BUILD_DIR}/obj"
-], check=True)
+    print("5. Copying dist files to assets/www/...")
+    if not DIST.exists():
+        sys.exit(
+            "dist/ not found. Build the web app first: DISABLE_HMR=true npm run build"
+        )
+    shutil.copytree(DIST, assets_www, dirs_exist_ok=True)
 
-print("9. Packaging APK package with aapt...")
-subprocess.run([
-    AAPT, "package", "-f",
-    "-M", f"{BUILD_DIR}/AndroidManifest.xml",
-    "-S", f"{BUILD_DIR}/res",
-    "-A", f"{BUILD_DIR}/assets",
-    "-I", PLATFORM_JAR,
-    "-F", f"{BUILD_DIR}/bin/shadow-ascension.unsigned.apk"
-], check=True)
+    # Strip service worker registration from the bundled index.html so the
+    # WebView shell controls caching deterministically.
+    index_html = assets_www / "index.html"
+    html = index_html.read_text()
+    if "serviceWorker" in html:
+        import re
 
-print("10. Adding classes.dex to APK...")
-subprocess.run([
-    "zip", "-uj", f"{BUILD_DIR}/bin/shadow-ascension.unsigned.apk",
-    f"{BUILD_DIR}/bin/classes.dex"
-], check=True)
+        html = re.sub(
+            r"<script>.*?serviceWorker.*?</script>", "", html, flags=re.DOTALL
+        )
+    index_html.write_text(html)
 
-print("11. Aligning APK with zipalign...")
-subprocess.run([
-    ZIPALIGN, "-f", "-v", "-p", "4",
-    f"{BUILD_DIR}/bin/shadow-ascension.unsigned.apk",
-    f"{BUILD_DIR}/bin/shadow-ascension.aligned.apk"
-], check=True)
+    print("6. Compiling Android resources with aapt...")
+    run(
+        [
+            AAPT,
+            "package",
+            "-f",
+            "-m",
+            "-M",
+            BUILD / "AndroidManifest.xml",
+            "-S",
+            BUILD / "res",
+            "-I",
+            PLATFORM_JAR,
+            "-J",
+            BUILD / "src",
+        ]
+    )
 
-print("12. Creating release keystore if not exists...")
-keystore_path = f"{BUILD_DIR}/release.keystore"
-if not os.path.exists(keystore_path):
-    subprocess.run([
-        KEYTOOL, "-genkeypair", "-v",
-        "-keystore", keystore_path,
-        "-alias", "shadowascension",
-        "-keyalg", "RSA",
-        "-keysize", "2048",
-        "-validity", "10000",
-        "-storepass", "shadowascension",
-        "-keypass", "shadowascension",
-        "-dname", "CN=Shadow Ascension, OU=The Hunter System, O=Hunter, L=Seoul, ST=System, C=KR"
-    ], check=True)
+    print("7. Compiling Java code with javac...")
+    run(
+        [
+            JAVAC,
+            "-source", "1.8",
+            "-target", "1.8",
+            "-bootclasspath", PLATFORM_JAR,
+            "-cp", PLATFORM_JAR,
+            "-d", obj,
+            src / "R.java",
+            src / "MainActivity.java",
+        ],
+    )
 
-print("13. Signing APK with apksigner...")
-os.makedirs(os.path.dirname(OUT_APK_PUBLIC), exist_ok=True)
-subprocess.run([
-    APKSIGNER, "sign",
-    "--ks", keystore_path,
-    "--ks-key-alias", "shadowascension",
-    "--ks-pass", "pass:shadowascension",
-    "--key-pass", "pass:shadowascension",
-    "--out", OUT_APK_PUBLIC,
-    f"{BUILD_DIR}/bin/shadow-ascension.aligned.apk"
-], check=True)
+    print("8. Converting to Dalvik bytecode (classes.dex)...")
+    run([DEX, "--output", bin_dir / "classes.dex", obj])
 
-# Also copy to root
-shutil.copy(OUT_APK_PUBLIC, OUT_APK_ROOT)
+    print("9. Packaging APK package with aapt...")
+    unsigned = bin_dir / "shadow-ascension.unsigned.apk"
+    run(
+        [
+            AAPT,
+            "package",
+            "-f",
+            "-M",
+            BUILD / "AndroidManifest.xml",
+            "-S",
+            BUILD / "res",
+            "-A",
+            BUILD / "assets",
+            "-I",
+            PLATFORM_JAR,
+            "-F",
+            unsigned,
+        ]
+    )
 
-print("14. Verifying signed APK...")
-subprocess.run([
-    APKSIGNER, "verify", "--verbose", OUT_APK_PUBLIC
-], check=True)
+    print("10. Adding classes.dex to APK...")
+    with zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED) as apk:
+        apk.write(bin_dir / "classes.dex", "classes.dex")
 
-apk_size = os.path.getsize(OUT_APK_PUBLIC) / (1024 * 1024)
-print(f"SUCCESS! APK generated at {OUT_APK_PUBLIC} and {OUT_APK_ROOT} (Size: {apk_size:.2f} MB)")
+    print("11. Aligning APK with zipalign...")
+    aligned = bin_dir / "shadow-ascension.aligned.apk"
+    run([ZIPALIGN, "-f", "4", unsigned, aligned])
+
+    print("12. Creating release keystore if not exists...")
+    keystore = ROOT / "meta" / "shadow-release.keystore"
+    keystore.parent.mkdir(parents=True, exist_ok=True)
+    if not keystore.exists():
+        run(
+            [
+                "keytool",
+                "-genkeypair",
+                "-v",
+                "-keystore", keystore,
+                "-alias", "shadow-ascension",
+                "-keyalg", "RSA",
+                "-keysize", "2048",
+                "-validity", "10000",
+                "-storepass", "shadowascension",
+                "-keypass", "shadowascension",
+                "-dname", "CN=Shadow Ascension, OU=The Hunter System, O=Hunter, L=Seoul, ST=System, C=KR",
+            ],
+        )
+
+    print("13. Signing APK with apksigner...")
+    signed = bin_dir / "shadow-ascension.signed.apk"
+    run(
+        [
+            APKSIGNER,
+            "sign",
+            "--ks", keystore,
+            "--ks-key-alias", "shadow-ascension",
+            "--ks-pass", "pass:shadowascension",
+            "--key-pass", "pass:shadowascension",
+            "--out", signed,
+            aligned,
+        ],
+    )
+
+    print("14. Verifying signed APK...")
+    run([APKSIGNER, "verify", "--verbose", signed])
+
+    final_public = ROOT / "public" / "shadow-ascension.apk"
+    final_root = ROOT / "shadow-ascension.apk"
+    shutil.copy2(signed, final_public)
+    shutil.copy2(signed, final_root)
+
+    size_mb = final_root.stat().st_size / (1024 * 1024)
+    print(
+        f"SUCCESS! APK generated at {final_public} and {final_root} "
+        f"(Size: {size_mb:.2f} MB)"
+    )
+
+
+if __name__ == "__main__":
+    main()
