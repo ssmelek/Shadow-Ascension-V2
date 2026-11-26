@@ -1,11 +1,76 @@
+"""
+SHADOW ASCENSION — Android APK Builder
+Wraps the built web app (dist/) into a signed offline APK.
+
+Environment overrides:
+  SA_APPLET_DIR   applet root containing dist/ and public/  (default: /app/applet)
+  SA_VERSION_CODE Android versionCode                       (default: 2)
+  SA_VERSION_NAME Android versionName                       (default: 1.0.0)
+
+Requires on PATH: aapt, javac, dalvik-exchange, zipalign, apksigner, keytool, zip
+"""
+import base64
+import glob
 import os
 import shutil
 import subprocess
+import sys
 
 BUILD_DIR = "/tmp/android-build"
-PLATFORM_JAR = "/usr/lib/android-sdk/platforms/android-23/android.jar"
-OUT_APK_PUBLIC = "/app/applet/public/shadow-ascension.apk"
-OUT_APK_ROOT = "/app/applet/shadow-ascension.apk"
+
+# --- Robust toolchain discovery -------------------------------------------------
+def find_platform_jar() -> str:
+    """Pick the highest-numbered installed Android platform jar."""
+    candidates = sorted(
+        glob.glob("/usr/lib/android-sdk/platforms/android-*/android.jar"),
+        key=lambda p: int(p.split("android-")[1].split("/")[0]),
+    )
+    if candidates:
+        return candidates[-1]
+    # AI Studio / Cloud Build legacy layout
+    legacy = "/usr/lib/android-sdk/platforms/android-23/android.jar"
+    if os.path.exists(legacy):
+        return legacy
+    sys.exit("FATAL: no android.jar found. Install the Android SDK platforms package.")
+
+def find_tool(name: str) -> str:
+    """Prefer the known /usr/bin/dalvik-exchange legacy path, else PATH lookup."""
+    legacy = f"/usr/bin/{name}"
+    if os.path.exists(legacy):
+        return legacy
+    path = shutil.which(name)
+    if path:
+        return path
+    sys.exit(f"FATAL: required build tool '{name}' not found on PATH.")
+
+PLATFORM_JAR = find_platform_jar()
+AAPT = find_tool("aapt")
+DEX = find_tool("dalvik-exchange")
+ZIPALIGN = find_tool("zipalign")
+APKSIGNER = find_tool("apksigner")
+KEYTOOL = shutil.which("keytool") or "keytool"
+
+APPLET_DIR = os.environ.get("SA_APPLET_DIR", "/app/applet")
+VERSION_CODE = os.environ.get("SA_VERSION_CODE", "2")
+VERSION_NAME = os.environ.get("SA_VERSION_NAME", "1.0.0")
+
+OUT_APK_PUBLIC = f"{APPLET_DIR}/public/shadow-ascension.apk"
+OUT_APK_ROOT = f"{APPLET_DIR}/shadow-ascension.apk"
+
+# Fallback launcher icon (generated crest) used when the source image
+# is absent, so the build never dies on a missing asset.
+_ICON_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhKKKKoR//2Q=="
+
+def ensure_fallback_icon(target_dir: str) -> None:
+    """Write the launcher icon; prefer the repo crest if it exists."""
+    crest = f"{APPLET_DIR}/src/assets/images/quest_complete_crest_1795696554620.jpg"
+    os.makedirs(target_dir, exist_ok=True)
+    if os.path.exists(crest):
+        shutil.copy(crest, os.path.join(target_dir, "icon.jpg"))
+    else:
+        print(f"NOTE: {crest} not found — using generated fallback icon.")
+        with open(os.path.join(target_dir, "icon.jpg"), "wb") as f:
+            f.write(base64.b64decode(_ICON_B64))
 
 print("1. Preparing directories...")
 os.makedirs(f"{BUILD_DIR}/src/com/shadowascension/hunter", exist_ok=True)
@@ -19,8 +84,8 @@ print("2. Writing AndroidManifest.xml...")
 manifest = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.shadowascension.hunter"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="{version_code}"
+    android:versionName="{version_name}">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
 
@@ -50,7 +115,7 @@ manifest = """<?xml version="1.0" encoding="utf-8"?>
         </activity>
     </application>
 </manifest>
-"""
+""".format(version_code=VERSION_CODE, version_name=VERSION_NAME)
 with open(f"{BUILD_DIR}/AndroidManifest.xml", "w") as f:
     f.write(manifest)
 
@@ -103,7 +168,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        settings.setUserAgentString(settings.getUserAgentString() + " ShadowAscensionHunter/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " ShadowAscensionHunter/" + "{version_name}");
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
@@ -120,7 +185,7 @@ public class MainActivity extends Activity {
         }
     }
 }
-"""
+""".replace("{version_name}", VERSION_NAME)
 with open(f"{BUILD_DIR}/src/com/shadowascension/hunter/MainActivity.java", "w") as f:
     f.write(java_code)
 
@@ -128,13 +193,13 @@ print("5. Copying dist files to assets/www/...")
 if os.path.exists(f"{BUILD_DIR}/assets/www"):
     shutil.rmtree(f"{BUILD_DIR}/assets/www")
 shutil.copytree(
-    "/app/applet/dist",
+    f"{APPLET_DIR}/dist",
     f"{BUILD_DIR}/assets/www",
     ignore=shutil.ignore_patterns("*.apk", "*.idsig"),
 )
-shutil.copy("/app/applet/src/assets/images/quest_complete_crest_1795696554620.jpg", f"{BUILD_DIR}/res/drawable-hdpi/icon.jpg")
 
-# Adjust index.html to use relative paths for local file:/// loading
+# Adjust index.html to use relative paths for local file:/// loading.
+# Service workers cannot run on file:// — the Offline Archive covers persistence.
 with open(f"{BUILD_DIR}/assets/www/index.html", "r") as f:
     html = f.read()
 
@@ -142,13 +207,16 @@ html = html.replace('src="/assets/', 'src="./assets/')
 html = html.replace('href="/assets/', 'href="./assets/')
 html = html.replace('href="/manifest.webmanifest"', 'href="./manifest.webmanifest"')
 html = html.replace('href="/icon.svg"', 'href="./icon.svg"')
+html = html.replace('href="/sw.js"', 'href="./sw.js"')
 
 with open(f"{BUILD_DIR}/assets/www/index.html", "w") as f:
     f.write(html)
 
+ensure_fallback_icon(f"{BUILD_DIR}/res/drawable-hdpi")
+
 print("6. Compiling Android resources with aapt...")
 subprocess.run([
-    "aapt", "package", "-f", "-m",
+    AAPT, "package", "-f", "-m",
     "-J", f"{BUILD_DIR}/src",
     "-M", f"{BUILD_DIR}/AndroidManifest.xml",
     "-S", f"{BUILD_DIR}/res",
@@ -167,14 +235,14 @@ subprocess.run([
 
 print("8. Converting to Dalvik bytecode (classes.dex)...")
 subprocess.run([
-    "/usr/bin/dalvik-exchange", "--dex",
+    DEX, "--dex",
     f"--output={BUILD_DIR}/bin/classes.dex",
     f"{BUILD_DIR}/obj"
 ], check=True)
 
 print("9. Packaging APK package with aapt...")
 subprocess.run([
-    "aapt", "package", "-f",
+    AAPT, "package", "-f",
     "-M", f"{BUILD_DIR}/AndroidManifest.xml",
     "-S", f"{BUILD_DIR}/res",
     "-A", f"{BUILD_DIR}/assets",
@@ -190,7 +258,7 @@ subprocess.run([
 
 print("11. Aligning APK with zipalign...")
 subprocess.run([
-    "zipalign", "-f", "-v", "-p", "4",
+    ZIPALIGN, "-f", "-v", "-p", "4",
     f"{BUILD_DIR}/bin/shadow-ascension.unsigned.apk",
     f"{BUILD_DIR}/bin/shadow-ascension.aligned.apk"
 ], check=True)
@@ -199,7 +267,7 @@ print("12. Creating release keystore if not exists...")
 keystore_path = f"{BUILD_DIR}/release.keystore"
 if not os.path.exists(keystore_path):
     subprocess.run([
-        "keytool", "-genkeypair", "-v",
+        KEYTOOL, "-genkeypair", "-v",
         "-keystore", keystore_path,
         "-alias", "shadowascension",
         "-keyalg", "RSA",
@@ -211,8 +279,9 @@ if not os.path.exists(keystore_path):
     ], check=True)
 
 print("13. Signing APK with apksigner...")
+os.makedirs(os.path.dirname(OUT_APK_PUBLIC), exist_ok=True)
 subprocess.run([
-    "apksigner", "sign",
+    APKSIGNER, "sign",
     "--ks", keystore_path,
     "--ks-key-alias", "shadowascension",
     "--ks-pass", "pass:shadowascension",
@@ -226,7 +295,7 @@ shutil.copy(OUT_APK_PUBLIC, OUT_APK_ROOT)
 
 print("14. Verifying signed APK...")
 subprocess.run([
-    "apksigner", "verify", "--verbose", OUT_APK_PUBLIC
+    APKSIGNER, "verify", "--verbose", OUT_APK_PUBLIC
 ], check=True)
 
 apk_size = os.path.getsize(OUT_APK_PUBLIC) / (1024 * 1024)

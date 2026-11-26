@@ -1,0 +1,42 @@
+# NOTE: GitHub App integration lacks the 'workflows' permission, so this
+# file is staged at docs/ci-workflow.yml. To activate CI, move it to:
+#   .github/workflows/ci.yml
+# (one command: mkdir -p .github/workflows && mv docs/ci-workflow.yml .github/workflows/ci.yml)
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Test, Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Unit tests (HunterEngine & storage law)
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-ascension-dist
+          path: dist/
+          retention-days: 7

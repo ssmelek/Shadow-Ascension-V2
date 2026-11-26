@@ -1,11 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * SHADOW ASCENSION: THE HUNTER SYSTEM CORE SDK
  * Package: @shadow-ascension/sdk
- * Version: 1.0.0
- * 
+ * Version: 1.1.0
+ *
  * Official Client & Engine SDK for integrating the Hunter Progression System,
  * Calisthenics Progression Trees, 6-Pillar Attribute Calculators,
  * Biohacking Recovery Algorithms, and Cognitive Conditioning into external applications.
@@ -292,12 +292,25 @@ export class ShadowAscensionClient {
     return HunterEngine;
   }
 
-  async fetchBiohackingMetrics() {
-    const res = await fetch(`${this.baseUrl}/api/gemini/recovery-plan`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hrv: 85, rhr: 52, sleep: 7.5 })
-    });
+  /**
+   * v1.1.0 fix (G-05): the SDK previously called /api/gemini/recovery-plan, an
+   * endpoint that never existed on the server. Recovery readiness is a
+   * deterministic algorithm — it is computed locally by the HunterEngine
+   * and requires no network round-trip at all.
+   */
+  calculateRecoveryReadiness(input: BioReadinessInput): BioReadinessResult {
+    return HunterEngine.calculateReadiness(input);
+  }
+
+  /**
+   * Reports live System Core status (model, AI availability, rate limits).
+   * Servers running the hardened server.ts expose /api/system/status.
+   */
+  async getSystemStatus(): Promise<{ status: string; model: string; aiConfigured: boolean; [key: string]: unknown }> {
+    const res = await fetch(`${this.baseUrl}/api/system/status`);
+    if (!res.ok) {
+      throw new Error(`System Core unreachable (HTTP ${res.status})`);
+    }
     return res.json();
   }
 }
