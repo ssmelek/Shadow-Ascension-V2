@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: 'Lato', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ARISE / Shadow Ascension Core Surfaces */
+  --color-void: #070B12;
+  --color-system-dark: #0D1420;
+  --color-surface-card: #151F2E;
+  --color-surface-elevated: #1C2B3D;
+  --color-surface-active: #203B55;
+  --color-surface-modal: #202C3D;
+
+  /* Legacy aliases mapped smoothly to ARISE surfaces for full visual cohesion */
+  --color-panel: #0D1420;
+  --color-card: #151F2E;
+  --color-card-border: #29384A;
+  --color-obsidian-dark: #070B12;
+  --color-obsidian-panel: #0D1420;
+  --color-obsidian-surface: #151F2E;
+  --color-obsidian-hover: #1C2B3D;
+  --color-obsidian-border: #29384A;
+
+  /* System Borders */
+  --color-system-border: #29384A;
+  --color-system-border-active: #37B7FF;
+
+  /* Primary Accent Palette */
+  --color-system-blue: #37B7FF;
+  --color-energy-cyan: #77DAFF;
+  --color-action-blue: #1688E8;
+  --color-muted-blue: #234C75;
+
+  /* Text Hierarchy */
+  --color-text-primary: #F5F8FC;
+  --color-text-secondary: #B7C3D2;
+  --color-text-muted: #8291A5;
+  --color-text-disabled: #4B5A6D;
+
+  /* Semantic Colors */
+  --color-success: #36D399;
+  --color-warning: #F6B84A;
+  --color-error: #FF5C6C;
+  --color-info: #55B9FF;
+  --color-recovery: #B69CFF;
+  --color-monarch-gold: #D4AF37;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #070B12;
+  color: #F5F8FC;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.system-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070B12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #29384A;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #37B7FF;
+}
+
+/* Gradients & Elevation Utilities */
+.bg-energy-gradient {
+  background: linear-gradient(90deg, #1688E8 0%, #37B7FF 55%, #77DAFF 100%);
+}
+
+.bg-deep-system-gradient {
+  background: linear-gradient(145deg, #080F1A 0%, #12243A 55%, #1A4262 100%);
+}
+
+/* Settled Animations (100-280ms compositor-only) */
+@keyframes systemFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: systemFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

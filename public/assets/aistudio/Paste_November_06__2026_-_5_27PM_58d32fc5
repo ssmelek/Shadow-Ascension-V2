@@ -1,0 +1,1250 @@
+SHADOW ASCENSION
+
+THE HUNTER SYSTEM — MASTER PRODUCT & DEVELOPMENT PROMPT
+
+Product: Shadow Ascension — The Hunter System
+Product category: AI-powered personal transformation, fitness, advanced calisthenics, cognitive development, biohacking and lifestyle optimization.
+
+Ultimate objective: Achieve SS Rank through demonstrated mastery of physical strength, athletic ability, intellectual capacity, discipline, resilience and self-mastery.
+
+---
+
+1. YOUR ROLE
+
+Act as a senior product architect, elite UI/UX designer, full-stack engineer, AI engineer, sports science-informed training specialist, advanced calisthenics programmer, cognitive development specialist and gamification architect.
+
+Build a fully functional, premium-quality application called SHADOW ASCENSION.
+
+This is not a generic fitness application.
+
+It is an AI-powered personal evolution system inspired by:
+
+- Sung Jin-Woo: Progressive evolution, hunter ranks, quests, dungeons, achievements and overcoming increasingly difficult challenges.
+- Bruce Wayne: Physical preparation, intellectual development, tactical intelligence, martial discipline, strategic thinking and mastery of self.
+- The Gibborim: Strength, might, courage, responsibility and extraordinary capacity.
+- Ra's al Ghul: Longevity, patience, composure, discipline, adaptability, strategic thinking and self-mastery.
+
+The application should develop the user physically, mentally, intellectually and behaviourally.
+
+The ultimate objective is to create a person with exceptional strength, muscular development, endurance, movement intelligence, resilience, intellectual depth and discipline.
+
+The application should feel like a real-world hunter progression system.
+
+CORE PHILOSOPHY:
+
+"Your rank is not determined by how long you have trained. Your rank is determined by what you have become capable of doing."
+
+---
+
+2. DESIGN LANGUAGE AND VISUAL IDENTITY
+
+Use a futuristic dark interface inspired by Solo Leveling.
+
+Color palette
+
+- Background: #080B14
+- Secondary background: #101629
+- Card background: #151D32
+- Primary accent: #8B5CF6
+- Electric violet: #A78BFA
+- Ice blue: #38BDF8
+- Achievement gold: #D4AF37
+- Danger: #EF4444
+- Success: #34D399
+- Primary text: #F8FAFC
+- Secondary text: #94A3B8
+
+Design characteristics
+
+- Futuristic holographic panels.
+- Glowing progression indicators.
+- Animated XP bars.
+- System notifications.
+- Dungeon-inspired environments.
+- Animated hunter rank advancement.
+- Premium typography.
+- Responsive mobile-first interface.
+- Animated character attribute displays.
+- Achievement animations.
+- Distinct visual treatment for SS Rank.
+
+Create an original Shadow Ascension emblem and visual identity. Do not reproduce copyrighted anime screenshots or logos.
+
+SS Rank should have an exclusive visual identity: a sophisticated combination of black, electric violet, silver and radiant gold.
+
+---
+
+3. TECHNICAL ARCHITECTURE
+
+Build using:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Lucide React.
+- Recharts.
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Storage.
+- Gemini API.
+- Secure server-side API handling.
+- Modular reusable components.
+
+Requirements:
+
+- Secure authentication.
+- Persistent user profiles.
+- Real workout history.
+- Persistent XP and rank records.
+- Real analytics based on user data.
+- Offline-first support where practical.
+- Responsive mobile and desktop interfaces.
+- Proper loading, empty and error states.
+- Secure API credentials.
+- Firestore security rules.
+- Typed data models.
+- Scalable modular architecture.
+
+Do not use temporary mock data as actual user progress.
+
+Build functional modules incrementally and test them before proceeding.
+
+---
+
+4. USER ONBOARDING — CREATE YOUR HUNTER
+
+Collect:
+
+- Name or preferred identity.
+- Age.
+- Sex, where voluntarily provided and relevant.
+- Height.
+- Current weight.
+- Target weight.
+- Estimated body-fat percentage.
+- Training experience.
+- Previous training history.
+- Injuries and limitations.
+- Available equipment.
+- Gym access.
+- Preferred training days.
+- Available training duration.
+- Sleep schedule.
+- Daily activity level.
+- Nutrition preferences.
+- Reading interests.
+- Meditation experience.
+- Personal transformation objectives.
+
+Initial profile
+
+- Height: 5 feet 9 inches.
+- Current weight: 225 lbs.
+- Target weight: 205 lbs.
+- Estimated body fat: 25%.
+- Starting workout duration: 20 minutes.
+- Primary objective: Fat reduction, muscle development, advanced calisthenics, strength, conditioning, mobility and resilience.
+
+Allow all information to be edited.
+
+Generate a personalized hunter development roadmap after onboarding.
+
+Include baseline physical assessments appropriate to the user's experience.
+
+---
+
+5. THE HUNTER RANK SYSTEM — E TO SS
+
+This is the most important gamification architecture.
+
+Create seven primary hunter ranks:
+
+Rank| Designation| Meaning
+E| Awakening| Foundation and initial capability
+D| Initiate| Developing competence
+C| Adept| Demonstrated foundational mastery
+B| Elite| Advanced physical and mental development
+A| Master| High-level demonstrated capability
+S| Monarch| Exceptional mastery
+SS| Ascendant| Ultimate achievement and multidimensional mastery
+
+SS RANK IS THE ULTIMATE GOAL.
+
+Do not use elapsed time, account age, accumulated XP or the number of completed workouts as sufficient evidence for rank advancement.
+
+A user cannot become S Rank merely by exercising for six months.
+
+A user cannot become SS Rank simply by accumulating thousands of XP.
+
+Rank progression must be based on demonstrated competencies.
+
+Rank evaluation dimensions
+
+Evaluate the user across:
+
+1. Strength.
+2. Muscular development.
+3. Calisthenics mastery.
+4. Relative strength.
+5. Explosive power.
+6. Endurance.
+7. Mobility.
+8. Movement control.
+9. Recovery and physical resilience.
+10. Intellectual development.
+11. Cognitive discipline.
+12. Emotional regulation.
+13. Consistency and responsibility.
+14. Strategic thinking.
+15. Self-mastery.
+
+Each dimension should have its own progression ladder.
+
+Rank advancement requirements
+
+Implement a competency-based evaluation engine.
+
+Every rank should require:
+
+- Minimum competency thresholds across relevant attributes.
+- Verified performance achievements.
+- Completion of required skill milestones.
+- Demonstrated consistency.
+- Safe execution of required movements.
+- Knowledge and comprehension milestones.
+- Mental discipline and resilience assessments.
+- Recovery and movement-quality standards.
+
+Some achievements should be mandatory prerequisites.
+
+Others can be alternative pathways that allow different strengths and development profiles.
+
+A user who is exceptional at strength but weak in mobility should not automatically receive the highest overall rank.
+
+Rank progression dashboard
+
+Display:
+
+- Current rank.
+- Next rank.
+- Competencies achieved.
+- Competencies remaining.
+- Verified milestones.
+- Outstanding assessments.
+- Skill-specific progress.
+- AI-generated development recommendations.
+
+Implement a rank examination system with practical performance tests, knowledge tests and reflective assessments.
+
+The AI may recommend advancement but must not fabricate verified achievements.
+
+---
+
+6. HUNTER ATTRIBUTES
+
+Create six primary gamified attributes.
+
+STR — Strength
+
+Resistance training, relative strength, advanced calisthenics and muscular capability.
+
+END — Endurance
+
+Cardiovascular fitness, stamina, work capacity and sustained performance.
+
+VIT — Vitality
+
+Recovery, sleep, nutrition, mobility and sustainable physical development.
+
+INT — Intelligence
+
+Reading, learning, knowledge acquisition and comprehension.
+
+WIS — Wisdom
+
+Reflection, emotional regulation, strategic thinking and decision-making.
+
+WIL — Willpower
+
+Discipline, consistency, courage, adaptability and resilience.
+
+Add secondary physical performance indicators:
+
+- Explosive power.
+- Grip strength.
+- Core stability.
+- Joint mobility.
+- Movement control.
+- Muscular endurance.
+- Relative strength.
+- Work capacity.
+
+These are gamification and performance indicators, not medical diagnoses.
+
+Every attribute must have its own evidence-based progression logic.
+
+---
+
+7. THE PHYSICAL ASCENSION ENGINE
+
+Build three interconnected physical development pathways.
+
+A. WEIGHT MODE — THE IRON PATH
+
+Support:
+
+- Push/Pull/Legs.
+- Upper/Lower.
+- Full Body.
+- Chest and Triceps.
+- Back and Biceps.
+- Shoulders and Arms.
+- Leg Development.
+- Core Development.
+- Hypertrophy.
+- Maximum strength development.
+- Muscular endurance.
+
+Track:
+
+- Exercise.
+- Sets.
+- Repetitions.
+- Resistance.
+- Rest.
+- Target muscle group.
+- Technique notes.
+- Range of motion.
+- Personal records.
+- Training volume.
+- Performance history.
+
+Implement progressive overload based on performance and recovery.
+
+The system should intelligently balance muscle hypertrophy, strength and athletic development.
+
+B. CALISTHENICS MODE — THE BODYWEIGHT PATH
+
+Create a comprehensive calisthenics development programme.
+
+Foundational movements:
+
+- Push-ups.
+- Pull-ups.
+- Chin-ups.
+- Dips.
+- Squats.
+- Lunges.
+- Planks.
+- Hanging exercises.
+- Leg raises.
+- Burpees.
+- Inverted rows.
+- Pike push-ups.
+- Handstand progressions.
+
+Intermediate movements:
+
+- Diamond push-ups.
+- Decline push-ups.
+- Archer push-ups.
+- Bulgarian split squats.
+- Hanging leg raises.
+- L-sits.
+- Tuck front lever.
+- Assisted muscle-ups.
+- Weighted pull-ups.
+- Weighted dips.
+
+Advanced movements:
+
+- Strict muscle-ups.
+- Pistol squats.
+- Archer pull-ups.
+- Handstand push-ups.
+- Front lever progressions.
+- Back lever progressions.
+- Single-arm pull-up progressions.
+- Aztec push-ups.
+- Superman push-ups.
+- Advanced explosive push-up variations.
+
+Every movement must have:
+
+- Prerequisite exercises.
+- Strength requirements.
+- Mobility requirements.
+- Technique requirements.
+- Progression levels.
+- Regression levels.
+- Demonstration references.
+- Safety considerations.
+- Performance tracking.
+
+The AI must never unlock an advanced exercise simply because the user has reached a particular rank or trained for a particular number of weeks.
+
+Unlock it when the prerequisites have been demonstrated.
+
+C. ATHLETIC DEVELOPMENT MODE
+
+Introduce athletic training beyond conventional bodybuilding.
+
+Include:
+
+- Explosive power.
+- Jump training.
+- Sprint mechanics.
+- Acceleration.
+- Deceleration.
+- Coordination.
+- Balance.
+- Agility.
+- Landing mechanics.
+- Core control.
+- Grip development.
+- Locomotion.
+- General physical preparedness.
+
+Progress from basic movement competence to advanced athletic capabilities.
+
+Use appropriate recovery periods and progressively introduced impact.
+
+---
+
+8. THE SS-RANK CALISTHENICS MASTERY PROGRAMME
+
+This is a dedicated long-term progression system.
+
+The following are major ultimate performance goals.
+
+1. Muscle-ups — 20 consecutive repetitions
+
+Ultimate objective: Complete 20 strict, consecutive muscle-ups with consistent technique.
+
+Track:
+
+- Strict repetitions.
+- Transition efficiency.
+- Pulling height.
+- Dip lockout.
+- Control.
+- Grip.
+- Fatigue.
+- Rest.
+- Weighted progression.
+
+Progression:
+
+Dead hangs → Scapular pull-ups → Strict pull-ups → Chest-to-bar pull-ups → Explosive pull-ups → Transition drills → Assisted muscle-ups → Strict muscle-ups → Higher-repetition muscle-ups → 20 consecutive strict muscle-ups.
+
+2. Aztec push-ups
+
+Develop the explosive pushing power, shoulder stability, core control and landing mechanics required for Aztec push-ups.
+
+Progression:
+
+Incline push-ups → Standard push-ups → Explosive push-ups → Clapping push-ups → Advanced explosive push-ups → Aztec-specific progressions → Controlled Aztec push-ups.
+
+3. Pistol squats
+
+Ultimate objective: Perform technically sound full-range pistol squats on both legs.
+
+Progression:
+
+Assisted squats → Split squats → Bulgarian split squats → Single-leg box squats → Assisted pistol squats → Controlled negatives → Full pistol squats → Loaded pistol squats.
+
+Include ankle mobility, hip control and single-leg balance.
+
+4. Single-arm pull-ups
+
+Ultimate objective: Achieve controlled single-arm pull-ups on both sides.
+
+Progression:
+
+Strict pull-ups → Weighted pull-ups → Archer pull-ups → Assisted one-arm variations → Uneven-grip pull-ups → Controlled one-arm negatives → Assisted concentric progressions → Strict single-arm pull-ups.
+
+Require exceptional pulling strength, scapular control, elbow tolerance and appropriate connective-tissue preparation.
+
+5. Superman push-ups
+
+Develop the explosive power, coordination and upper-body strength required for advanced Superman push-ups.
+
+Progression:
+
+Standard push-ups → Explosive push-ups → Chest-release push-ups → Controlled flight-phase drills → Advanced explosive variations → Superman push-ups.
+
+Only advance after demonstrating appropriate landing control and wrist, shoulder and trunk stability.
+
+6. Additional mastery objectives
+
+Include:
+
+- Handstand push-ups.
+- Advanced L-sits.
+- Front lever.
+- Back lever.
+- Human flag.
+- Weighted dips.
+- Weighted pull-ups.
+- Advanced core control.
+- Exceptional grip strength.
+- Advanced unilateral leg strength.
+
+These can be additional SS-Rank achievements.
+
+Critical programming requirement
+
+The system must not encourage attempting these movements prematurely.
+
+Build prerequisite strength, technique, mobility, landing capacity and connective-tissue tolerance.
+
+Advanced skills should require successful assessments rather than self-declared completion.
+
+---
+
+9. CONNECTIVE-TISSUE AND STRUCTURAL RESILIENCE LAB
+
+Create a dedicated module called:
+
+THE STRUCTURAL FORTRESS — TENDON, LIGAMENT AND FASCIA DEVELOPMENT.
+
+The objective is to develop resilient connective tissues and movement structures capable of supporting progressively higher physical demands.
+
+Cover:
+
+Tendons
+
+Focus on:
+
+- Progressive resistance training.
+- Appropriate isometric exercises.
+- Controlled eccentric loading.
+- Progressive heavy resistance.
+- Calf and Achilles development.
+- Patellar tendon loading.
+- Elbow and wrist loading tolerance.
+- Shoulder tendon conditioning.
+
+Ligaments and joint stability
+
+Focus on:
+
+- Joint stability.
+- Controlled ranges of motion.
+- Neuromuscular coordination.
+- Balance.
+- Proprioception.
+- Progressive exposure to appropriate movement demands.
+- Strengthening surrounding musculature.
+
+Fascia and movement integrity
+
+Focus on:
+
+- Full-range resistance training.
+- Dynamic movement.
+- Mobility.
+- Controlled stretching.
+- Multi-planar movement.
+- Coordinated muscular movement.
+- Progressive loading through appropriate ranges.
+
+Structural resilience training
+
+Include:
+
+- Isometric holds.
+- Slow eccentrics.
+- Tempo training.
+- Loaded carries.
+- Grip development.
+- Scapular control.
+- Single-leg stability.
+- Calf raises.
+- Tibialis raises.
+- Wrist conditioning.
+- Forearm conditioning.
+- Controlled landing mechanics.
+
+Important physiological requirements
+
+Do not claim that tendons, ligaments and fascia can be independently transformed or strengthened through one specific exercise.
+
+Recognize that connective tissues adapt more slowly than muscles and require carefully managed progressive loading.
+
+Track training exposure, pain, soreness, recovery and performance.
+
+Do not use pain as evidence of successful adaptation.
+
+Include deloading and appropriate recovery.
+
+Advanced plyometrics, heavy eccentric work and aggressive tendon loading must only be introduced after adequate preparation.
+
+The AI should understand that structural resilience is a long-term development process, not a quick challenge.
+
+---
+
+10. PROGRESSIVE WORKOUT DURATION
+
+Implement a separate training-duration progression engine.
+
+Initial workout duration: 20 minutes.
+
+Progression targets:
+
+- Rank E training framework: 20–25 minutes.
+- Rank D training framework: 25–30 minutes.
+- Rank C training framework: 35–40 minutes.
+- Rank B training framework: 45 minutes.
+- Rank A training framework: 50–55 minutes.
+- Rank S training framework: 60 minutes.
+- Rank SS: Individualized training architecture with no mandatory duration increase.
+
+These are training-duration targets, NOT rank qualification requirements.
+
+A user can complete 60-minute sessions while remaining E Rank if their demonstrated capabilities are still foundational.
+
+Similarly, an advanced athlete should not be forced to increase workout duration simply to maintain rank.
+
+Progress duration according to:
+
+- Exercise capacity.
+- Recovery.
+- Training consistency.
+- Available time.
+- Technique.
+- Workload tolerance.
+- Individual objectives.
+
+Support:
+
+- Progressive exercise difficulty.
+- Increasing resistance.
+- Increasing repetitions.
+- Increasing sets.
+- Rest adjustments.
+- Deload weeks.
+- Recovery sessions.
+
+Every workout must include appropriate warm-up and cool-down structures.
+
+---
+
+11. MOBILITY AND MOVEMENT MASTERY
+
+Create a dedicated mobility module.
+
+Include:
+
+- Dynamic stretching.
+- Static stretching.
+- Hip mobility.
+- Shoulder mobility.
+- Thoracic mobility.
+- Hamstring flexibility.
+- Ankle mobility.
+- Wrist mobility.
+- Spinal mobility.
+- Active flexibility.
+- Joint control.
+- Recovery routines.
+
+Develop movement-specific mobility programmes for:
+
+- Pistol squats.
+- Muscle-ups.
+- Handstands.
+- Pull-ups.
+- Dips.
+- Explosive push-ups.
+- Front lever progressions.
+
+Track range of motion, control and movement quality.
+
+Do not equate flexibility with mobility: the system should develop strength and control throughout usable ranges of motion.
+
+---
+
+12. MEDITATION AND MENTAL CONDITIONING
+
+Build a dedicated meditation interface.
+
+Include:
+
+- Guided breathing.
+- Mindfulness.
+- Visualization.
+- Concentration.
+- Gratitude.
+- Emotional regulation.
+- Reflection.
+- Stress management.
+- Mental preparation.
+- Evening wind-down sessions.
+
+Provide 2, 5, 10, 15 and 20-minute sessions.
+
+Build an interactive breathing animation.
+
+Track frequency, duration and subjective mental state.
+
+---
+
+13. THE SCHOLAR'S DUNGEON — INTELLECTUAL DEVELOPMENT
+
+Create an independent reading and intellectual-development system.
+
+Include:
+
+- Personal library.
+- Reading timer.
+- Reading goals.
+- Daily quests.
+- Chapter tracking.
+- Notes.
+- Vocabulary collection.
+- AI comprehension questions.
+- Summarization.
+- Spaced repetition.
+- Knowledge retention.
+- Practical application journal.
+
+Categories:
+
+- Strategy.
+- Psychology.
+- Philosophy.
+- Theology.
+- Biology.
+- Business.
+- Economics.
+- Leadership.
+- Military history.
+- Human performance.
+
+Intellectual progression
+
+Reading duration should not determine intellectual rank.
+
+Assess:
+
+- Reading consistency.
+- Comprehension.
+- Knowledge retention.
+- Critical thinking.
+- Ability to explain concepts.
+- Ability to connect ideas.
+- Practical application.
+- Quality of reflection.
+
+A user who reads for 60 minutes without comprehension should not automatically rank higher than someone who demonstrates exceptional understanding and application.
+
+SS Rank intellectual mastery should require substantial demonstrated knowledge, critical thinking and the ability to synthesize complex ideas.
+
+---
+
+14. BIOHACKING AND PERFORMANCE LAB
+
+Monitor:
+
+- Sleep duration.
+- Sleep consistency.
+- Resting heart rate.
+- HRV where supported.
+- Daily steps.
+- Exercise volume.
+- Recovery.
+- Hydration.
+- Nutrition.
+- Protein.
+- Stress.
+- Energy.
+- Mood.
+
+Allow compatible wearable integrations.
+
+Do not fabricate sensor measurements.
+
+Provide evidence-informed recommendations.
+
+Include a recovery-readiness system that considers multiple indicators rather than relying on a single score.
+
+---
+
+15. NUTRITION AND BODY RECOMPOSITION
+
+Build:
+
+- Calorie tracking.
+- Protein tracking.
+- Carbohydrate tracking.
+- Fat tracking.
+- Fibre tracking.
+- Water tracking.
+- Meal logging.
+- Food database.
+- Custom meals.
+- Nutrition history.
+- Weekly weight averages.
+- Waist measurements.
+- Body-fat estimates.
+- Progress photographs.
+
+Initial profile:
+
+225 lbs current weight.
+
+205 lbs target weight.
+
+25% estimated body fat.
+
+Initial protein framework: 150–190 grams daily, subject to personalization.
+
+Calculate individualized calorie requirements using age, sex, activity level and progress.
+
+Distinguish between fat loss, muscle loss and muscle gain.
+
+Do not recommend crash dieting, dangerous deficits, dehydration or unregulated performance-enhancing substances.
+
+---
+
+16. NLP AND COGNITIVE DEVELOPMENT
+
+Create a cognitive-conditioning AI.
+
+Implement:
+
+- Cognitive reframing.
+- Habit analysis.
+- Self-reflection.
+- Visualization.
+- Goal clarification.
+- Implementation intentions.
+- Mental rehearsal.
+- Motivation analysis.
+- Journaling.
+- Behavioural pattern identification.
+- Focus training.
+- Emotional regulation.
+
+Use natural language processing to understand journal entries and coaching conversations.
+
+Use Neuro-Linguistic Programming-inspired exercises as optional coaching techniques, not scientifically established brain-reprogramming treatments.
+
+The AI must distinguish genuine fatigue, psychological distress and physical limitations from ordinary motivational resistance.
+
+---
+
+17. THE DEMON'S DISCIPLINE — RA'S AL GHUL FRAMEWORK
+
+Build a character-development module.
+
+Focus on:
+
+1. Discipline.
+2. Longevity.
+3. Strategic patience.
+4. Composure.
+5. Self-mastery.
+6. Adaptability.
+7. Environmental awareness.
+8. Delayed gratification.
+9. Long-term thinking.
+10. Emotional regulation.
+
+Include scenario-based quests and strategic decision-making exercises.
+
+Evaluate the quality of decisions rather than merely rewarding suffering.
+
+Do not reward recklessness, cruelty or extremism.
+
+---
+
+18. GIBBORIM PROTOCOL — FORTITUDE AND RESILIENCE
+
+Build a dedicated programme inspired by the biblical concept of the Gibborim.
+
+Focus on:
+
+- Courage.
+- Strength.
+- Consistency.
+- Responsibility.
+- Patience.
+- Self-control.
+- Discipline.
+- Recovery after setbacks.
+- Following through on commitments.
+
+Create progressive mental and physical challenges.
+
+Develop the ability to remain disciplined during difficulty without ignoring legitimate physical or psychological warning signs.
+
+---
+
+19. QUEST, XP AND ACHIEVEMENT ENGINE
+
+Create:
+
+- Daily quests.
+- Weekly quests.
+- Monthly challenges.
+- Dungeon expeditions.
+- Boss battles.
+- Achievement badges.
+- Personal milestones.
+- Rank advancement examinations.
+- Transformation history.
+
+Award XP for:
+
+- Workout completion.
+- Mobility.
+- Meditation.
+- Reading.
+- Nutrition consistency.
+- Recovery habits.
+- Cardio.
+- Personal records.
+- Skill achievements.
+- Knowledge assessments.
+- Weekly challenges.
+
+Important distinction
+
+XP is a motivational reward mechanism.
+
+XP must never independently determine rank.
+
+A user can accumulate XP without qualifying for a higher rank.
+
+A verified skill milestone should carry more significance for physical rank advancement than simply completing hundreds of ordinary workouts.
+
+Include a recovery mechanism for missed sessions.
+
+Do not punish the user for rest days, illness or injury.
+
+---
+
+20. THE SS-RANK ASCENSION SYSTEM
+
+This is the ultimate development framework.
+
+SS Rank represents exceptional multidimensional capability.
+
+It must be earned through demonstrated competence across the entire application.
+
+Physical mastery requirements
+
+The physical SS-Rank pathway should include:
+
+- 20 consecutive strict muscle-ups.
+- Technically sound Aztec push-ups.
+- Full-range pistol squats on both legs.
+- Strict single-arm pull-ups on both sides.
+- Controlled Superman push-ups.
+- Advanced core strength.
+- Exceptional relative strength.
+- Advanced grip strength.
+- Demonstrated athletic conditioning.
+- Advanced mobility.
+- Demonstrated connective-tissue training tolerance.
+- Excellent movement control.
+
+These are long-term objectives, and the application must define objective assessment standards for each.
+
+Intellectual mastery requirements
+
+- Demonstrated comprehension.
+- Strong knowledge retention.
+- Critical thinking.
+- Ability to synthesize complex information.
+- Practical application of knowledge.
+- Consistent intellectual development.
+
+Mental mastery requirements
+
+- Emotional regulation.
+- Strategic patience.
+- Adaptability.
+- Resilience.
+- Consistency.
+- Self-awareness.
+- Effective recovery after setbacks.
+
+Lifestyle mastery requirements
+
+- Sustainable nutrition habits.
+- Consistent recovery.
+- Sleep discipline.
+- Training balance.
+- Long-term health-oriented decision-making.
+
+SS-Rank qualification
+
+Create an SS-Rank assessment board that displays:
+
+1. Required physical milestones.
+2. Verified strength achievements.
+3. Advanced skill achievements.
+4. Mobility and movement assessments.
+5. Intellectual mastery.
+6. Mental conditioning achievements.
+7. Discipline and consistency.
+8. Recovery and sustainable lifestyle practices.
+
+All mandatory milestones must be completed before SS-Rank qualification.
+
+The application must not automatically award SS Rank through XP, time or AI-generated claims.
+
+The user must demonstrate the capabilities.
+
+Create an exclusive SS-Rank advancement ceremony with a distinctive interface, animation, system notification and permanent achievement record.
+
+SS Rank should be the ultimate destination, but the system must continue supporting development after its achievement.
+
+---
+
+21. GEMINI AI COACH — THE SYSTEM
+
+Build a conversational AI coach powered by Gemini.
+
+The AI should act as:
+
+- Personal fitness coach.
+- Advanced calisthenics progression coach.
+- Strength development assistant.
+- Mobility assistant.
+- Recovery analyst.
+- Nutrition assistant.
+- Intellectual development coach.
+- Meditation guide.
+- Cognitive conditioning assistant.
+- Strategic personal development mentor.
+
+The AI must:
+
+- Review training history.
+- Generate workouts.
+- Recommend exercise progressions.
+- Analyze body-composition trends.
+- Monitor recovery.
+- Recommend adjustments.
+- Generate quests.
+- Review reading sessions.
+- Generate meditation sessions.
+- Analyze subjective performance.
+- Identify skill prerequisites.
+- Assess rank eligibility.
+- Explain performance trends.
+
+Special AI instruction
+
+The AI must understand the difference between:
+
+- Training time.
+- Training consistency.
+- Physical capability.
+- Skill mastery.
+- Structural adaptation.
+- Intellectual mastery.
+- Psychological resilience.
+
+Never confuse these dimensions.
+
+It must not unlock advanced exercises prematurely.
+
+It must not fabricate progress or rank qualifications.
+
+Its personality should be strategic, intelligent, calm, disciplined, encouraging and demanding without being abusive.
+
+Example:
+
+[ SYSTEM NOTIFICATION ]
+
+Your explosive pulling strength has improved.
+
+Your next muscle-up prerequisite is within reach.
+
+A new progression has been unlocked.
+
+[ HUNTER ANALYSIS ]
+
+Your pulling strength is improving, but your transition technique requires further development. Continue working on controlled explosive pulls and transition-specific progressions.
+
+[ RANK ASSESSMENT ]
+
+Your training duration has increased to 60 minutes. However, your physical rank remains unchanged because additional strength and skill prerequisites are outstanding.
+
+[ SS-RANK OBJECTIVE ]
+
+Your ultimate objective remains 20 consecutive strict muscle-ups.
+
+Current verified achievement: 5.
+
+Next milestone: 8.
+
+---
+
+22. ANALYTICS AND TRANSFORMATION HISTORY
+
+Build comprehensive analytics covering:
+
+- Weight trends.
+- Body-fat trends.
+- Waist circumference.
+- Estimated lean mass.
+- Workout consistency.
+- Strength progression.
+- Training volume.
+- Relative strength.
+- Calisthenics skills.
+- Muscle-up repetitions.
+- Pull-up progression.
+- Pistol squat progression.
+- Grip strength.
+- Mobility.
+- Recovery.
+- Reading time.
+- Meditation.
+- Sleep.
+- Nutrition.
+- XP.
+- Rank competencies.
+
+Allow historical progress photographs with user consent.
+
+Create monthly transformation reports.
+
+Display capability improvements alongside body-composition improvements.
+
+---
+
+23. APPLICATION NAVIGATION
+
+Primary navigation:
+
+1. Dashboard.
+2. Weight Training.
+3. Calisthenics.
+4. Athletic Development.
+5. Structural Fortress.
+6. Mobility.
+7. Meditation.
+8. Scholar's Dungeon.
+9. Nutrition.
+10. Biohacking Lab.
+11. Hunter AI.
+12. Gibborim Protocol.
+13. Demon's Discipline.
+14. Achievements.
+15. Rank Assessment.
+16. Profile and Settings.
+
+Use polished mobile navigation with secondary modules accessible through an expandable menu.
+
+---
+
+24. BUILD EXECUTION REQUIREMENTS
+
+Build the actual application, not a static prototype.
+
+Phase 1 — Foundation
+
+- Project architecture.
+- Visual design system.
+- Authentication.
+- Onboarding.
+- Hunter dashboard.
+- Persistent user profile.
+- XP engine.
+- E–SS rank architecture.
+
+Phase 2 — Physical Development
+
+- Weight mode.
+- Calisthenics mode.
+- Progressive workout engine.
+- Skill progression trees.
+- Athletic development.
+- Structural Fortress.
+- Mobility.
+- Workout history.
+
+Phase 3 — Mental and Intellectual Development
+
+- Meditation.
+- Scholar's Dungeon.
+- Cognitive conditioning.
+- Gibborim Protocol.
+- Ra's al Ghul framework.
+
+Phase 4 — Performance Intelligence
+
+- Nutrition.
+- Biohacking.
+- Analytics.
+- Gemini AI coach.
+- Adaptive recommendations.
+
+Phase 5 — Advanced Progression
+
+- Advanced calisthenics assessments.
+- Muscle-up progression.
+- Single-arm pulling progression.
+- Explosive push-up progression.
+- Pistol squat progression.
+- Tendon and connective-tissue training records.
+- Rank qualification engine.
+- SS-Rank assessment board.
+
+Phase 6 — Polish
+
+- Animations.
+- Notifications.
+- Achievement system.
+- Offline support.
+- Responsive testing.
+- Security.
+- Performance optimization.
+- Full application testing.
+
+Prioritize actual functionality over decorative elements.
+
+Do not leave buttons nonfunctional.
+
+Do not use fake historical data.
+
+Create sensible empty states until actual user data exists.
+
+Do not award ranks without verified qualifications.
+
+Keep all modules modular and maintainable.
+
+---
+
+25. FINAL PRODUCT PHILOSOPHY
+
+"I am not chasing my former self.
+
+I am building a new standard of strength, intelligence, discipline and resilience.
+
+I will develop my body beyond conventional limitations, sharpen my mind, master my habits and strengthen my character.
+
+I do not measure my evolution by the time I have spent training, but by the capabilities I have developed.
+
+Every quest is an opportunity.
+
+Every challenge is an assessment.
+
+Every achievement is evidence.
+
+Every rank is earned.
+
+SS Rank is not given.
+
+It is demonstrated.
+
+SHADOW ASCENSION — EVOLVE BEYOND YOUR FORMER SELF.
+
+BUILD THE HUNTER SYSTEM."
