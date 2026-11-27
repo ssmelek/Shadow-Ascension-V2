@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { installOfflineArchive, registerAppServiceWorker, exposeGlobalArchiveApi } from './services/offlineArchive';
+import { installWidgetSync } from './utils/widgetBridge';
 
 // The Offline Archive must be installed and boot-restored BEFORE the first
 // HunterStorage read happens inside App's useState initializers, otherwise
@@ -12,6 +13,7 @@ const render = () => {
   createRoot(container).render(<App />);
   exposeGlobalArchiveApi();
   registerAppServiceWorker();
+  installWidgetSync();
 };
 
 installOfflineArchive()
