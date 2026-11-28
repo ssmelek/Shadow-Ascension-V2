@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: var(--font-lato), var(--font-jakarta), -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* ARISE / Shadow Ascension raw system tokens */
+  --color-void: #070B12;
+  --color-system-dark: #0D1420;
+  --color-surface-card: #151F2E;
+  --color-surface-elevated: #1C2B3D;
+  --color-surface-active: #203B55;
+  --color-surface-modal: #202C3D;
+  --color-system-border: #29384A;
+  --color-system-border-active: #37B7FF;
+  --color-system-blue: #37B7FF;
+  --color-energy-cyan: #77DAFF;
+  --color-action-blue: #1688E8;
+  --color-muted-blue: #234C75;
+  --color-text-primary: #F5F8FC;
+  --color-text-secondary: #B7C3D2;
+  --color-text-muted: #8291A5;
+  --color-text-disabled: #4B5A6D;
+  --color-success: #36D399;
+  --color-warning: #F6B84A;
+  --color-error: #FF5C6C;
+  --color-info: #55B9FF;
+  --color-recovery: #B69CFF;
+  --color-monarch-gold: #D4AF37;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #070B12;
+  --foreground: #F5F8FC;
+  --card: #151F2E;
+  --card-foreground: #F5F8FC;
+  --popover: #202C3D;
+  --popover-foreground: #F5F8FC;
+  --primary: #1688E8;
+  --primary-foreground: #F5F8FC;
+  --secondary: #1C2B3D;
+  --secondary-foreground: #B7C3D2;
+  --muted: #1C2B3D;
+  --muted-foreground: #8291A5;
+  --accent: #203B55;
+  --accent-foreground: #F5F8FC;
+  --destructive: #FF5C6C;
+  --border: #29384A;
+  --input: #29384A;
+  --ring: #37B7FF;
+  --chart-1: #37B7FF;
+  --chart-2: #77DAFF;
+  --chart-3: #36D399;
+  --chart-4: #F6B84A;
+  --chart-5: #B69CFF;
+  --sidebar: #0D1420;
+  --sidebar-foreground: #F5F8FC;
+  --sidebar-primary: #1688E8;
+  --sidebar-primary-foreground: #F5F8FC;
+  --sidebar-accent: #1C2B3D;
+  --sidebar-accent-foreground: #F5F8FC;
+  --sidebar-border: #29384A;
+  --sidebar-ring: #37B7FF;
+
+  --calisthenics: #77DAFF;
+  --calisthenics-soft: #16303F;
+  --mastery-forge: #F6B84A;
+  --mastery-forge-soft: #33290F;
+  --gibborim: #D4AF37;
+  --gibborim-soft: #332B0E;
+  --hunter: #36D399;
+  --hunter-soft: #10301F;
+
+  --state-mastered: #36D399;
+  --state-available: #37B7FF;
+  --state-training: #55B9FF;
+  --state-locked: #4B5A6D;
+  --state-submitted: #F6B84A;
+  --state-verified: #77DAFF;
+}
+
+.dark {
+  --background: #070B12;
+  --foreground: #F5F8FC;
+  --card: #151F2E;
+  --card-foreground: #F5F8FC;
+  --popover: #202C3D;
+  --popover-foreground: #F5F8FC;
+  --primary: #1688E8;
+  --primary-foreground: #F5F8FC;
+  --secondary: #1C2B3D;
+  --secondary-foreground: #B7C3D2;
+  --muted: #1C2B3D;
+  --muted-foreground: #8291A5;
+  --accent: #203B55;
+  --accent-foreground: #F5F8FC;
+  --destructive: #FF5C6C;
+  --border: #29384A;
+  --input: #29384A;
+  --ring: #37B7FF;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-lato), var(--font-jakarta), -apple-system, sans-serif;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-jakarta), -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .system-label {
+    font-family: var(--font-jakarta), sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bg-energy-gradient {
+  background: linear-gradient(90deg, #1688E8 0%, #37B7FF 55%, #77DAFF 100%);
+}
+.bg-deep-system-gradient {
+  background: linear-gradient(145deg, #080F1A 0%, #12243A 55%, #1A4262 100%);
+}
+
+@keyframes systemFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: systemFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-sheet-up {
+  animation: sheetSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-mono-tight { font-feature-settings: "tnum"; letter-spacing: -0.02em; }
+.tracking-mega { letter-spacing: 0.18em; text-transform: uppercase; }
+
+.module-calisthenics { --module: var(--calisthenics); --module-soft: var(--calisthenics-soft); }
+.module-mastery-forge { --module: var(--mastery-forge); --module-soft: var(--mastery-forge-soft); }
+.module-gibborim { --module: var(--gibborim); --module-soft: var(--gibborim-soft); }
+.module-hunter { --module: var(--hunter); --module-soft: var(--hunter-soft); }
+
+.bg-module { background-color: var(--module-soft); }
+.text-module { color: var(--module); }
+.border-module { border-color: var(--module); }
+.ring-module { --tw-ring-color: var(--module); }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #070B12; }
+::-webkit-scrollbar-thumb { background: #29384A; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #37B7FF; }
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.glow-mastered { box-shadow: 0 0 0 1px var(--state-mastered), 0 0 24px -8px var(--state-mastered); }
+.glow-training { box-shadow: 0 0 0 1px var(--state-training), 0 0 18px -8px var(--state-training); }
