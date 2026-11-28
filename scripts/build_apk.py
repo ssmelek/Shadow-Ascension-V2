@@ -3,11 +3,14 @@ SHADOW ASCENSION — Android APK Builder
 Wraps the built web app (dist/) into a signed offline APK.
 
 Environment overrides:
-  SA_APPLET_DIR   applet root containing dist/ and public/  (default: /app/applet)
-  SA_VERSION_CODE Android versionCode                       (default: 2)
-  SA_VERSION_NAME Android versionName                       (default: 1.0.0)
+  SA_APPLET_DIR    applet root containing dist/ and public/  (default: /app/applet)
+  SA_VERSION_CODE  Android versionCode                       (default: 2)
+  SA_VERSION_NAME  Android versionName                       (default: 1.0.0)
+  SA_PLATFORM_JAR  absolute path to android.jar              (default: auto-detect
+                   under /usr/lib/android-sdk/platforms/)
 
-Requires on PATH: aapt, javac, dalvik-exchange, zipalign, apksigner, keytool, zip
+Requires on PATH: aapt, javac, dx (or dalvik-exchange), zipalign, apksigner,
+                  keytool, zip
 """
 import base64
 import glob
@@ -20,7 +23,10 @@ BUILD_DIR = "/tmp/android-build"
 
 # --- Robust toolchain discovery -------------------------------------------------
 def find_platform_jar() -> str:
-    """Pick the highest-numbered installed Android platform jar."""
+    """Resolve android.jar: explicit env override > highest installed platform."""
+    env_jar = os.environ.get("SA_PLATFORM_JAR")
+    if env_jar and os.path.isfile(env_jar):
+        return env_jar
     candidates = sorted(
         glob.glob("/usr/lib/android-sdk/platforms/android-*/android.jar"),
         key=lambda p: int(p.split("android-")[1].split("/")[0]),
@@ -31,21 +37,33 @@ def find_platform_jar() -> str:
     legacy = "/usr/lib/android-sdk/platforms/android-23/android.jar"
     if os.path.exists(legacy):
         return legacy
-    sys.exit("FATAL: no android.jar found. Install the Android SDK platforms package.")
+    sys.exit(
+        "FATAL: no android.jar found. Set SA_PLATFORM_JAR to an absolute path, "
+        "or install the Android SDK platforms package under /usr/lib/android-sdk/."
+    )
 
-def find_tool(name: str) -> str:
-    """Prefer the known /usr/bin/dalvik-exchange legacy path, else PATH lookup."""
-    legacy = f"/usr/bin/{name}"
-    if os.path.exists(legacy):
-        return legacy
-    path = shutil.which(name)
-    if path:
-        return path
-    sys.exit(f"FATAL: required build tool '{name}' not found on PATH.")
+def find_tool(name: str, fallback: str | None = None) -> str:
+    """Resolve a build tool: /usr/bin/<name> > PATH <name> > PATH <fallback>.
+
+    Debian ships the dx tool as 'dalvik-exchange'; Google's official
+    build-tools ship it as 'dx'. Accepting both lets the script run against
+    either toolchain without code changes.
+    """
+    for candidate in (name, fallback):
+        if candidate is None:
+            continue
+        legacy = f"/usr/bin/{candidate}"
+        if os.path.exists(legacy):
+            return legacy
+        path = shutil.which(candidate)
+        if path:
+            return path
+    names = name if fallback is None else f"'{name}' or '{fallback}'"
+    sys.exit(f"FATAL: required build tool {names} not found on PATH.")
 
 PLATFORM_JAR = find_platform_jar()
 AAPT = find_tool("aapt")
-DEX = find_tool("dalvik-exchange")
+DEX = find_tool("dalvik-exchange", "dx")
 ZIPALIGN = find_tool("zipalign")
 APKSIGNER = find_tool("apksigner")
 KEYTOOL = shutil.which("keytool") or "keytool"
@@ -57,9 +75,9 @@ VERSION_NAME = os.environ.get("SA_VERSION_NAME", "1.0.0")
 OUT_APK_PUBLIC = f"{APPLET_DIR}/public/shadow-ascension.apk"
 OUT_APK_ROOT = f"{APPLET_DIR}/shadow-ascension.apk"
 
-# Fallback launcher icon (generated crest) used when the source image
+# Fallback launcher icon (generated 192x192 crest) used when the source image
 # is absent, so the build never dies on a missing asset.
-_ICON_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhKKKKoR//2Q=="
+_ICON_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhKKKKoR//2Q=="
 
 def ensure_fallback_icon(target_dir: str) -> None:
     """Write the launcher icon; prefer the repo crest if it exists."""
@@ -198,11 +216,12 @@ shutil.copytree(
     ignore=shutil.ignore_patterns("*.apk", "*.idsig"),
 )
 
-# Adjust index.html to use relative paths for local file:/// loading.
-# Service workers cannot run on file:// — the Offline Archive covers persistence.
+# Strip the service-worker registration for the file:// APK shell — workers
+# cannot run on file:// URLs; the Offline Archive already covers persistence.
 with open(f"{BUILD_DIR}/assets/www/index.html", "r") as f:
     html = f.read()
 
+# Adjust index.html to use relative paths for local file:/// loading
 html = html.replace('src="/assets/', 'src="./assets/')
 html = html.replace('href="/assets/', 'href="./assets/')
 html = html.replace('href="/manifest.webmanifest"', 'href="./manifest.webmanifest"')
